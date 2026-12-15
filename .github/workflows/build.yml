@@ -9,6 +9,14 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
-      - run: unzip QsAnim.zip -d src && cd src && gradle assembleDebug
+      - id: zip
+        run: |
+          ZIP=$(ls QsAnim-*.zip | sort -V | tail -1)
+          echo "Memakai $ZIP"
+          unzip "$ZIP" -d src
+          echo "nama=$(basename "$ZIP" .zip)" >> "$GITHUB_OUTPUT"
+      - run: cd src && gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
-        with: { name: QsAnim-apk, path: src/app/build/outputs/apk/debug/*.apk }
+        with:
+          name: ${{ steps.zip.outputs.nama }}
+          path: src/app/build/outputs/apk/debug/*.apk
